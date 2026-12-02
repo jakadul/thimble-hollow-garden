@@ -1,7 +1,7 @@
 // One garden plot and what a night does to it: tilled soil, the crop in it, its water and fertility.
 // Water and fertility carry from day to day; growth happens only overnight and only when the plant
 // was watered, fed by the soil and in a season that suits it.
-import { EVAPORATION, FED_MIN, FERTILITY_START, MOISTURE_MAX, RAIN_FILL, SNOW_FILL, THIRST_LIMIT, WATER_ADD, COMPOST_BOOST } from './config.js';
+import { PEST_SLOWDOWN, EVAPORATION, FED_MIN, FERTILITY_START, MOISTURE_MAX, RAIN_FILL, SNOW_FILL, THIRST_LIMIT, WATER_ADD, COMPOST_BOOST } from './config.js';
 import { cropById } from './crops.js';
 import { WEATHER_RAIN, WEATHER_SNOW } from './calendar.js';
 
@@ -15,7 +15,7 @@ export const NIGHT_FROST = 'frost';
 export const NIGHT_THIRSTY = 'thirsty';
 
 export function createPlot(bed) {
-  return { bed, tilled: false, cropId: null, growth: 0, ripe: false, thirst: 0, moisture: 0, fertility: FERTILITY_START, dead: null, pop: 0 };
+  return { bed, tilled: false, cropId: null, growth: 0, ripe: false, thirst: 0, moisture: 0, fertility: FERTILITY_START, dead: null, pest: false, pop: 0 };
 }
 
 export function tillPlot(plot) {
@@ -30,6 +30,7 @@ export function clearPlot(plot) {
   plot.ripe = false;
   plot.thirst = 0;
   plot.dead = null;
+  plot.pest = false;
 }
 
 export function plantSeed(plot, cropId) {
@@ -61,6 +62,7 @@ export function harvestPlot(plot) {
   } else {
     clearPlot(plot);
   }
+  plot.pest = false;
   plot.pop = 1;
   return crop.yield;
 }
@@ -77,6 +79,12 @@ function fertilityFactor(fertility) {
   if (fertility >= 60) return 1.15;
   if (fertility >= 30) return 1;
   return 0.6;
+}
+
+/** Take the pests off a plant (a hoe's work). */
+export function pickPests(plot) {
+  plot.pest = false;
+  plot.pop = 0.6;
 }
 
 /** Rain or snow falling at dawn tops the soil up. */
@@ -107,7 +115,7 @@ export function nightOnPlot(plot, season) {
     } else {
       plot.thirst = 0;
       if (!plot.ripe) {
-        plot.growth += crop.fit[season] * fertilityFactor(plot.fertility);
+        plot.growth += crop.fit[season] * fertilityFactor(plot.fertility) * (plot.pest ? PEST_SLOWDOWN : 1);
         result = NIGHT_GREW;
         if (plot.growth >= crop.days) {
           plot.ripe = true;

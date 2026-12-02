@@ -72,7 +72,7 @@ export function drawAlmanac(ctx) {
   });
   const rules = 'Soil needs 30% water each night, two dry nights wilt a plant. Rain and snow refill every bed.';
   text(ctx, rules, 100, 612, { size: 20, color: '#9fd6f2' });
-  text(ctx, 'Frost on the first winter night kills everything but kale. Heavy crops drain soil; peas feed it; compost restores it.', 100, 640, { size: 18, color: '#f6edd2', weight: 'normal' });
+  text(ctx, 'Frost kills all but kale. Heavy crops drain soil, peas feed it. Pests halve growth and spread: hoe them off.', 100, 640, { size: 18, color: '#f6edd2', weight: 'normal' });
 }
 
 function drawStars(ctx, clock) {
@@ -95,11 +95,12 @@ export function drawNight(ctx, state, fade, clock) {
     [`${report.grew + report.ripened}`, 'plants grew overnight', '#9be05a'],
     [`${report.ready}`, 'crops are ripe for the sickle', PALETTE.coin],
     [`${report.thirsty}`, 'plants went thirsty', report.thirsty > 0 ? '#e5a24a' : '#8a93b8'],
+    [`${report.infested}`, 'plants have pests: use the hoe', report.infested > 0 ? '#d98a5a' : '#8a93b8'],
     [`${report.wilted + report.frozen}`, 'plants wilted or froze', report.wilted + report.frozen > 0 ? PALETTE.danger : '#8a93b8'],
   ];
   rows.forEach(([count, label, color], index) => {
-    text(ctx, count, 450, 262 + index * 44, { size: 34, color, align: 'right' });
-    text(ctx, label, 478, 264 + index * 44, { size: 24, color: '#e8ecff' });
+    text(ctx, count, 450, 252 + index * 40, { size: 34, color, align: 'right' });
+    text(ctx, label, 478, 254 + index * 40, { size: 24, color: '#e8ecff' });
   });
   text(ctx, `Purse: $${Math.floor(state.coins)}`, 640, 448, { size: 28, color: PALETTE.coin, align: 'center' });
   drawWeatherIcon(ctx, report.tomorrow, 520, 498, 44);

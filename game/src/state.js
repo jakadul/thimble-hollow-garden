@@ -12,10 +12,12 @@ export const PHASE_YEAR = 'year';
 
 export function createState(seed) {
   const weather = rollWeather(createRandom(seed));
+  const rng = createRandom(seed + 7919);
   const plots = [];
   for (let index = 0; index < PLOT_COUNT; index += 1) plots.push(createPlot(Math.floor(index / PLOTS_PER_BED)));
   const state = {
     seed,
+    rng,
     day: 1,
     phase: PHASE_PLAY,
     coins: START.coins,

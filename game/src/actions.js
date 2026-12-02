@@ -4,7 +4,7 @@
 import { CAN_MAX, COST, PLOTS_PER_BED, COMPOST_COST } from './config.js';
 import { cropById } from './crops.js';
 import { buyDeed } from './economy.js';
-import { clearPlot, compostPlot, harvestPlot, plantSeed, tillPlot, waterPlot } from './soil.js';
+import { clearPlot, compostPlot, harvestPlot, pickPests, plantSeed, tillPlot, waterPlot } from './soil.js';
 
 export const RESULT_NONE = 'none';
 export const RESULT_TILL = 'till';
@@ -15,6 +15,7 @@ export const RESULT_HARVEST = 'harvest';
 export const RESULT_COMPOST = 'compost';
 export const RESULT_CLEAR = 'clear';
 export const RESULT_DEED = 'deed';
+export const RESULT_PEST = 'pest';
 
 function refuse(msg) {
   return { kind: RESULT_NONE, ok: false, msg };
@@ -49,6 +50,11 @@ export function useTool(state, index, tool = state.tool) {
 }
 
 function useHoe(state, plot) {
+  if (plot.pest && plot.dead === null) {
+    if (!spend(state, COST.pest)) return refuse('Too tired: sleep with N');
+    pickPests(plot);
+    return { kind: RESULT_PEST, ok: true, msg: 'Pests picked off' };
+  }
   if (plot.dead !== null) {
     if (!spend(state, COST.clear)) return refuse('Too tired: sleep with N');
     clearPlot(plot);

@@ -24,7 +24,12 @@ export const FERTILITY_START = 70;
 export const COMPOST_BOOST = 40;
 export const COMPOST_COST = 12;
 
-export const COST = { till: 1, plant: 1, water: 0.5, harvest: 1, compost: 1, refill: 1, clear: 1 };
+/** Chance a planted plot gets pests on a night, by season, and how much a pest slows its growth. */
+export const PEST_CHANCE = [0.05, 0.09, 0.06, 0];
+export const PEST_SPREAD = 0.3;
+export const PEST_SLOWDOWN = 0.5;
+
+export const COST = { pest: 0.5, till: 1, plant: 1, water: 0.5, harvest: 1, compost: 1, refill: 1, clear: 1 };
 
 export const START = { coins: 60, compost: 1, seeds: { radish: 4, lettuce: 2, pea: 2 }, tilledBeds: 1 };
 

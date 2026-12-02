@@ -69,6 +69,11 @@ export function autopilotStep(state, options = {}) {
     const done = tryTool(ripe, 'sickle');
     if (done) return done;
   }
+  const pest = firstPlot(state, (plot) => plot.pest && plot.dead === null);
+  if (pest >= 0) {
+    const done = tryTool(pest, 'hoe');
+    if (done) return done;
+  }
   const dead = firstPlot(state, (plot) => plot.dead !== null);
   if (dead >= 0) {
     const done = tryTool(dead, 'hoe');

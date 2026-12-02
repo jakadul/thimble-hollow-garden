@@ -3,7 +3,7 @@
 // in actions.js, economy.js and day.js; this file only routes and reacts.
 import { BEDS, CAN_MAX, COMPOST_COST, PLOT_COUNT, TOOLS } from './config.js';
 import { CROPS, cropById } from './crops.js';
-import { RESULT_COMPOST, RESULT_DEED, RESULT_HARVEST, RESULT_NONE, RESULT_PLANT, RESULT_REFILL, RESULT_TILL, RESULT_CLEAR, RESULT_WATER, refillCan, selectSeed, selectTool, useTool } from './actions.js';
+import { RESULT_COMPOST, RESULT_DEED, RESULT_HARVEST, RESULT_NONE, RESULT_PEST, RESULT_PLANT, RESULT_REFILL, RESULT_TILL, RESULT_CLEAR, RESULT_WATER, refillCan, selectSeed, selectTool, useTool } from './actions.js';
 import { buyCompost, buySeed, basketValue, sellAll } from './economy.js';
 import { dawn, sleep } from './day.js';
 import { PHASE_NIGHT, PHASE_PLAY, PHASE_YEAR, createState } from './state.js';
@@ -64,6 +64,10 @@ export function actOnPlot(game, index) {
     ui.pour = 0.4;
     spawnWater(fx, at.x, at.y);
     sounds.water();
+  } else if (result.kind === RESULT_PEST) {
+    spawnSparkles(fx, at.x - 20, at.y - 20, '#c9a0e0');
+    sounds.till();
+    floater(fx, 'Pests gone', at.x, at.y - 24, '#e0c8f0');
   } else if (result.kind === RESULT_TILL || result.kind === RESULT_CLEAR) {
     spawnDust(fx, at.x, at.y);
     sounds.till();

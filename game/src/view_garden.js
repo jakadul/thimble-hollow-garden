@@ -5,7 +5,7 @@ import { drawDeadPlant, drawCropIcon, drawPlant } from './art_plants.js';
 import { drawBedFrame, drawDaylight, drawGround, drawMoisture, drawTile, drawWeather } from './art_world.js';
 import { drawGardener, drawTool, drawWell } from './art_tools.js';
 import { cropById, fitWord } from './crops.js';
-import { circle, clamp01, easeOut, panel, text } from './draw.js';
+import { circle, clamp01, easeOut, ellipse, panel, text } from './draw.js';
 import { bedRect, plotRect, WELL, basketSlot, cropIndex } from './layout.js';
 import { seasonOf } from './calendar.js';
 import { stageOf } from './soil.js';
@@ -23,11 +23,34 @@ function drawPlotPlant(ctx, rect, plot, clock, index) {
   const stage = stageOf(plot);
   const sway = Math.sin(clock * 1.6 + index * 0.9) * 0.05;
   drawPlant(ctx, plot.cropId, stage, baseX, baseY, 0.95 * pop, sway);
+  if (plot.pest) drawPestBadge(ctx, rect, clock, index);
   if (plot.ripe) {
     const pulse = 0.5 + 0.5 * Math.sin(clock * 5 + index);
     circle(ctx, rect.x + rect.w - 14, rect.y + 14, 9, `rgba(255,224,90,${0.65 + 0.3 * pulse})`);
     text(ctx, '!', rect.x + rect.w - 14, rect.y + 15, { size: 17, color: '#6a3a00', align: 'center' });
   }
+}
+
+/** A little aphid badge at a plot's top-left corner: the plant is infested and growing at half speed. */
+function drawPestBadge(ctx, rect, clock, index) {
+  const x = rect.x + 16;
+  const y = rect.y + 16;
+  const wiggle = Math.sin(clock * 9 + index) * 1.5;
+  circle(ctx, x, y, 12, 'rgba(120,20,20,0.85)');
+  ellipse(ctx, x - 3, y + 2 + wiggle * 0.3, 4.5, 3.4, '#2a1a2e');
+  ellipse(ctx, x + 4, y - 2 - wiggle * 0.3, 4.5, 3.4, '#2a1a2e');
+  circle(ctx, x - 7, y + 1, 1.6, '#2a1a2e');
+  circle(ctx, x + 8, y - 3, 1.6, '#2a1a2e');
+  ctx.strokeStyle = '#2a1a2e';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(x - 6, y + 4);
+  ctx.lineTo(x - 9, y + 8 + wiggle);
+  ctx.moveTo(x + 1, y + 4);
+  ctx.lineTo(x - 1, y + 9 - wiggle);
+  ctx.moveTo(x + 2, y - 1);
+  ctx.lineTo(x + 8, y + 3 + wiggle);
+  ctx.stroke();
 }
 
 function drawLockedBed(ctx, bed, coins) {
@@ -56,6 +79,7 @@ function drawTooltip(ctx, state, index, mouse) {
       const days = plot.ripe ? 'RIPE: cut it with the sickle' : `Growth ${plot.growth.toFixed(1)} / ${crop.days} days`;
       lines.push([`${crop.name}: ${days}`, plot.ripe ? PALETTE.coin : '#f6edd2']);
       lines.push([`${SEASON_NAMES[season]} suits it: ${fitWord(crop, season)}`, '#cfe8a8']);
+      if (plot.pest) lines.push(['Pests! Half growth: pick with the hoe', PALETTE.danger]);
     }
     lines.push([`Water ${Math.round(plot.moisture)}%   Soil ${Math.round(plot.fertility)}%`, '#9fd6f2']);
   }
