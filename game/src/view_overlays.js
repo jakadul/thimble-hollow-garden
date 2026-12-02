@@ -49,8 +49,8 @@ export function drawAlmanac(ctx) {
   text(ctx, 'B or Esc closes', 1180, 96, { size: 18, color: '#cbbf9f', align: 'right', weight: 'normal' });
   const heads = [['CROP', 150], ['SEED > SELLS', 330], ['DAYS', 470], ['REGROWS', 540]];
   heads.forEach(([label, x]) => text(ctx, label, x, 140, { size: 17, color: '#cbbf9f' }));
-  SEASON_NAMES.forEach((name, index) => text(ctx, name.slice(0, 3).toUpperCase(), 650 + index * 74, 140, { size: 17, color: SEASON_COLORS[index], align: 'center' }));
-  text(ctx, 'NOTE', 960, 140, { size: 17, color: '#cbbf9f' });
+  SEASON_NAMES.forEach((name, index) => text(ctx, name.slice(0, 3).toUpperCase(), 676 + index * 74, 140, { size: 17, color: SEASON_COLORS[index], align: 'center' }));
+  text(ctx, 'NOTE', 972, 140, { size: 17, color: '#cbbf9f' });
   CROPS.forEach((crop, index) => {
     const y = 176 + index * 52;
     roundRect(ctx, 90, y - 24, 1100, 46, 8);
@@ -63,12 +63,12 @@ export function drawAlmanac(ctx) {
     text(ctx, crop.regrow > 0 ? `every ${crop.regrow}d` : '-', 540, y, { size: 20, color: crop.regrow > 0 ? '#9be05a' : '#8a7f68' });
     for (let season = 0; season < 4; season += 1) {
       const word = fitWord(crop, season);
-      roundRect(ctx, 650 + season * 74 - 32, y - 15, 64, 30, 8);
+      roundRect(ctx, 676 + season * 74 - 32, y - 15, 64, 30, 8);
       ctx.fillStyle = fitColor(word);
       ctx.fill();
-      text(ctx, word, 650 + season * 74, y, { size: 18, color: '#1a1208', align: 'center' });
+      text(ctx, word, 676 + season * 74, y, { size: 18, color: '#1a1208', align: 'center' });
     }
-    text(ctx, crop.note, 960, y, { size: 18, color: '#cfe8a8', weight: 'normal' });
+    text(ctx, crop.note, 972, y, { size: 18, color: '#cfe8a8', weight: 'normal' });
   });
   const rules = 'Soil needs 30% water each night, two dry nights wilt a plant. Rain and snow refill every bed.';
   text(ctx, rules, 100, 612, { size: 20, color: '#9fd6f2' });
